@@ -441,6 +441,7 @@ async function spiffPdfSvgImage(svg,color='#008FA6',portrait=false){
 async function prepareSpiffPdfArtwork(snapshot){
  const colors=['#008FA6','#70A817','#B34786','#DC7C0A'];const images={};
  const jobs=[];for(let i=0;i<4;i++)jobs.push(spiffPdfSvgImage(scientist(i,false,false),colors[i],true).then(v=>images['scientist-'+i]=v));
+ for(let i=0;i<4;i++){const html=podiumWinner(i),svg=html.slice(html.indexOf('<svg'),html.lastIndexOf('</svg>')+6);jobs.push(spiffPdfSvgImage(svg,colors[i],true).then(v=>images['celebrant-'+i]=v));}
  for(let i=0;i<8;i++)jobs.push(spiffPdfSvgImage(beaker(i,snapshot.state.units[i],products[i][1],-1),colors[i%4]).then(v=>images['beaker-'+i]=v));
  for(let place=1;place<=2;place++)jobs.push(spiffPdfSvgImage(trophyFlask(place)).then(v=>images['trophy-'+place]=v));
  const cash=paydayFinish(0,false).match(/<svg[\s\S]*?<\/svg>/);if(!cash)throw Error('PDF reward artwork is missing.');jobs.push(spiffPdfSvgImage(cash[0]).then(v=>images.cash=v));await Promise.all(jobs);return images;
@@ -467,14 +468,25 @@ function renderSpiffPdfPages(snapshot,images){
  for(let t=0;t<5;t++){const tw=(cardw-22-4*4)/5,tx=x+11+t*(tw+4);box(tx,y+31,tw,13,t<=c.tier?color:'#EFF4F7',null,4);text('T'+(t+1),tx+tw/2,y+34,6.5,t<=c.tier?'#FFFFFF':muted,false,'center');}
  image('beaker-'+i,x+12,y+51,44,67);text(u,x+69,y+52,25,ink,true);text('/ '+target+' target',x+69,y+80,9,muted);text(u<target?(target-u)+' to target':'Target reached',x+69,y+99,9,color,true);box(x+11,y+121,cardw-22,5,'#EAF1F5',null,2);if(frac)box(x+11,y+121,(cardw-22)*frac,5,color,null,2);text('Tier '+(Math.max(0,c.tier)+1)+' rate',x+11,y+132,8,muted);text(usd(rate)+'/unit',x+cardw-11,y+132,8,color,true,'right');text(value.revenue<8700000?'Pool if unlocked':'Estimated pool',x+11,y+143,7.8,muted);text(usd(c.potential),x+cardw-11,y+143,8,color,true,'right');});
  text('Revenue-recognized qualifying placements only. Product pools are estimates; individual rep allocation follows the incentive plan.',M,557,7.4,muted);
- header('The race to forecast.','Team race',2);
- const rewardw=(CW-20)/3;const rewards=[['FIRST TO FORECAST','$1,500 / rep',results.first>=0?list[results.first].name:'Still up for grabs','#8A6516','#FFF3C7'],['SECOND TO FORECAST','$750 / rep',results.second>=0?list[results.second].name:'Still up for grabs',blue,'#EAF4F9'],['ALL FOUR HIT FORECAST','+$500 / rep',results.allHit?'All four teams reached forecast!':'Additional bonus for every team','#4E7D13','#EEF6DB']];
- rewards.forEach(([title,amount,sub,col,bg],i)=>{const x=M+i*(rewardw+10);box(x,88,rewardw,62,bg);if(i<2)image('trophy-'+(i+1),x+5,91,53,53);else text('+',x+32,98,34,col,true,'center');text(title,x+65,98,7.6,col,true);text(amount,x+65,113,18,col,true);text(sub,x+65,136,7.3,col,false,'left',rewardw-75);});
- list.forEach((t,i)=>{const y=163+i*96,h=88,color=colors[i],pct=t.forecast>0?100*t.actual/t.forecast:0,rank=t.forecast>0?1+list.filter(z=>z.forecast>0&&z.actual/z.forecast>t.actual/t.forecast).length:0;
- box(M,y,CW,h,'#FFFFFF',line);box(M+1,y+7,3,h-14,color,null,1);badge(rank?'#'+rank:'-',M+12,y+15,28,color,'#EDF5F8');const parts=t.name.split(':');text(parts[0],M+50,y+12,12,ink,true,'left',215);if(parts.length>1)text(parts.slice(1).join(':').trim(),M+50,y+31,9.5,muted,false,'left',215);text('Actual '+k(t.actual)+'  |  FC '+k(t.forecast),M+13,y+66,8.2,muted);
- text(t.forecast?pct.toFixed(1)+'%':'Pending',M+284,y+15,23,color,true);text(t.forecast?k(Math.max(0,t.forecast-t.actual))+' to forecast':'Awaiting team forecast',M+284,y+45,9,muted);const label=results.awards[i]?usd(results.awards[i])+' / REP':pct>=100?'FORECAST REACHED':rank?['SETTING THE PACE','CLOSE SECOND','NOT FAR BEHIND','READY TO RALLY'][rank-1]:'AWAITING TARGET';text(label,M+284,y+65,7.3,color,true);
- const tx=M+410,tw=294,ty=y+59;box(tx,ty,tw,10,'#EAF2F6',null,4);if(pct)box(tx,ty,tw*Math.max(0,Math.min(100,pct))/100,10,color,null,4);for(const val of [25,50,75]){const xx=tx+tw*val/100;ln(xx,ty-4,xx,ty+14,'#C1D7E1');text(val+'%',xx,ty+17,6.5,muted,false,'center');}image('scientist-'+i,tx+tw*Math.max(0,Math.min(100,pct))/100-19,y+1,39,57);for(let row=0;row<5;row++)for(let col=0;col<2;col++)box(tx+tw+3+col*3,ty-5+row*4,3,4,(row+col)%2===0?'#244D63':'#FFFFFF',null,0);image('cash',W-M-62,y+29,53,42);badge('PAYDAY',W-M-65,y+8,57,'#805D14','#FFF1B4');
- });text('Live rank reflects forecast attainment. Confirmed finish order determines podium awards. All-four bonus is additional.',M,557,7.5,muted);
+ header('Our forecast champions.','Confirmed awards & team progress',2);
+ const finishers=list.map((t,i)=>({t,i})).filter(({i})=>results.hit[i]&&i!==results.first&&i!==results.second);
+ function names(n,x,y,w,size=9,col=ink){const a=n.split(':');text(a[0],x,y,size,col,true,'center',w);if(a.length>1)text(a.slice(1).join(':').trim(),x,y+13,size-1,col,false,'center',w);}
+ function winner(place,index,x,w){const gold=place===1,col=gold?'#886015':'#326D89',py=gold?160:174,ph=gold?90:76,cx=x+w/2;
+ if(index>=0){image('celebrant-'+index,cx-30,85,60,75);for(let n=0;n<12;n++)box(cx-65+(n*31%130),91+(n*17%58),3,5,['#D6AD39','#20A7AF','#E07BAD'][n%3],null,1);}else image('trophy-'+place,cx-31,87,62,70);
+ box(x,py,w,ph,gold?'#FFF1BD':'#E5F2F8',gold?'#DFC068':'#B6D4E2',9);text(gold?'GOLD - FIRST TO FORECAST':'SILVER - SECOND TO FORECAST',cx,py+9,7,col,true,'center');
+ if(index>=0)names(list[index].name,cx,py+23,w-16,9,col);else text(place===2&&results.hit.filter(Boolean).length>=2?'VALIDATING':'Still up for grabs',cx,py+27,10,col,true,'center');
+ text(place===1?'$1,500 / rep':'$750 / rep',cx,py+ph-22,17,col,true,'center');}
+ winner(2,results.second,M,224);winner(1,results.first,M+236,224);
+ const fx=M+480,fw=CW-480;box(fx,89,fw,161,'#EDF8F4',null,12);text('EVERY FINISH COUNTS',fx+fw/2,99,8,'#377B70',true,'center');
+ if(finishers.length){const cell=fw/finishers.length;finishers.forEach(({t,i},n)=>{const cx=fx+cell*(n+.5);image('celebrant-'+i,cx-29,117,58,76);names(t.name,cx,201,cell-10,8,colors[i]);text((100*t.actual/t.forecast).toFixed(1)+'% OF FORECAST',cx,232,7,colors[i],true,'center');});}else text('The next finish is worth celebrating.',fx+fw/2,154,9,muted,false,'center');
+ text('TEAM PROGRESS',M,265,9,ink,true);text('Live attainment does not change confirmed podium awards.',W-M,266,7.5,muted,false,'right');
+ list.forEach((t,i)=>{const y=285+i*57,h=51,color=colors[i],pct=t.forecast>0?100*t.actual/t.forecast:0,hit=results.hit[i],podium=i===results.first||i===results.second;
+ box(M,y,CW,h,'#FFFFFF',line);box(M+1,y+6,3,h-12,color,null,1);const a=t.name.split(':');text(a[0],M+12,y+8,10,ink,true,'left',170);if(a.length>1)text(a.slice(1).join(':').trim(),M+12,y+23,8,muted,false,'left',170);text('Actual '+k(t.actual)+'  |  FC '+k(t.forecast),M+12,y+38,7,muted);
+ text(t.forecast?pct.toFixed(1)+'%':'Pending',M+202,y+7,18,color,true);text(podium?(i===results.first?'GOLD SECURED':'SILVER SECURED'):hit?'FORECAST ACHIEVED':k(Math.max(0,t.forecast-t.actual))+' TO FORECAST',M+202,y+32,7,color,true);
+ const tx=M+354,tw=326,ty=y+29;box(tx,ty,tw,7,'#EAF2F6',null,3);if(pct)box(tx,ty,tw*Math.min(100,Math.max(0,pct))/100,7,color,null,3);for(const v of [25,50,75])ln(tx+tw*v/100,ty-2,tx+tw*v/100,ty+10,'#CDDEE6');
+ if(hit)badge('CLEARED',tx+tw/2-49,y+5,98,'#805816','#FFF0BE');else image('scientist-'+i,tx+tw*Math.min(100,Math.max(0,pct))/100-12,y+1,25,34);image('cash',W-M-66,y+8,52,35);});
+ box(M,523,CW,30,results.allHit?'#E6F4CB':'#EDF5DF',null,7);text(results.allHit?'ALL FOUR TEAMS REACHED FORECAST':'THE SHARED FINISH',M+13,529,8,'#48751C',true);text(results.allHit?'+$500 / rep for every team':results.hit.filter(Boolean).length+' / 4 teams at forecast - All four hit = another $500 / rep',W-M-13,531,10,'#48751C',true,'right');
+
  return pages;
 }
 function encodeSpiffPdf(pages){
