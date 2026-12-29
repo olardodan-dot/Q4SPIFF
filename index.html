@@ -225,7 +225,24 @@ main{padding-top:18px}.top{margin-bottom:12px}.spiff-heading-row h1{margin:3px 0
 .finisher-person strong{font-size:11px;line-height:1.5;max-width:140px;overflow-wrap:anywhere;margin-top:12px}
 @media(max-width:900px){.finish-celebration-layout{flex-wrap:wrap;gap:25px}.finish-celebration-layout .podium{flex-basis:100%}.forecast-finishers{flex:0 1 350px}.finisher-person .winner-celebration{height:140px}}
 @media(prefers-reduced-motion:reduce){.finisher-person .winner-jump{animation:none!important}}
-</style><style>.forecast-finishers{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0 8px 24px}.finisher-person .winner-flower{display:none}.finisher-person .winner-celebration{background:transparent;box-shadow:none}.finisher-person .podium-champion,.finisher-person .podium-champion .scientist{width:125px;height:150px}.finisher-person .winner-celebration{height:175px}.finisher-person strong{margin-top:8px}</style></head><body class="spiff-locked"><style>body.spiff-locked > :not(#viewerGate){display:none!important}#viewerGate[hidden]{display:none!important}
+</style><style>.forecast-finishers{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0 8px 24px}.finisher-person .winner-flower{display:none}.finisher-person .winner-celebration{background:transparent;box-shadow:none}.finisher-person .podium-champion,.finisher-person .podium-champion .scientist{width:125px;height:150px}.finisher-person .winner-celebration{height:175px}.finisher-person strong{margin-top:8px}</style><style>
+.forecast-finishers{position:relative;isolation:isolate;flex:0 1 330px;padding:30px 10px 27px!important;background:none!important;overflow:visible}
+.forecast-finishers:before{content:"";position:absolute;inset:-30px -25px 8px;background:radial-gradient(ellipse at 50% 70%,#d8f4e57a 0%,#e6f8e959 40%,transparent 70%);z-index:-1;pointer-events:none}
+.forecast-finishers:after{content:"";position:absolute;bottom:30px;left:7%;width:86%;height:35px;border-radius:50%;background:radial-gradient(ellipse,#a9dce055,transparent 70%);z-index:-1;pointer-events:none}
+.finisher-person{position:relative;padding:10px 0}
+.finisher-person:before{content:"✦";position:absolute;top:15px;left:3px;font-size:24px;color:#ddb743;text-shadow:0 0 12px #ffdf79;animation:finisher-sparkle 2.8s ease-in-out infinite}
+.finisher-person:after{content:"✧";position:absolute;right:1px;top:70px;font-size:30px;color:#29a8b3;animation:finisher-sparkle 3.2s ease-in-out .5s infinite}
+.finisher-person .winner-confetti{display:block!important;inset:-30px -12px -2px;opacity:.8}
+.finisher-person .winner-confetti i{width:5px;height:8px}
+.finisher-person .winner-confetti i:nth-child(n+13){display:none}
+.finisher-person .winner-celebration{width:145px;height:190px}
+.finisher-person .podium-champion,.finisher-person .podium-champion .scientist{width:135px;height:162px}
+.finisher-person strong{margin-top:12px;padding:9px 6px 0;font-size:12px;line-height:1.45;max-width:155px;text-shadow:0 1px 0 white}
+@keyframes finisher-sparkle{0%,100%{opacity:.4;transform:scale(.8) rotate(-8deg)}50%{opacity:1;transform:scale(1.12) rotate(8deg)}}
+@media(max-width:900px){.forecast-finishers{flex-basis:350px;padding-top:20px!important}}
+@media(prefers-reduced-motion:reduce){.finisher-person:before,.finisher-person:after{animation:none}.finisher-person .winner-confetti{display:none!important}}
+@media print{.finisher-person .winner-confetti{display:none!important}.finisher-person:before,.finisher-person:after{animation:none}}
+</style></head><body class="spiff-locked"><style>body.spiff-locked > :not(#viewerGate){display:none!important}#viewerGate[hidden]{display:none!important}
 #viewerGate{box-sizing:border-box;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 20% 10%,#dff3f5,transparent 58%),linear-gradient(145deg,#f5fbfc,#eaf3f8);font:15px/1.5 system-ui,sans-serif;color:#183747}
 #viewerGate form{box-sizing:border-box;width:min(100%,440px);margin:0;background:#fff;border:1px solid #cfe4ea;border-top:4px solid #007597;border-radius:20px;padding:clamp(22px,6vw,36px);box-shadow:0 18px 50px #06395817}
 #viewerGate strong{display:block;color:#006d89;font-size:12px;letter-spacing:.09em}
